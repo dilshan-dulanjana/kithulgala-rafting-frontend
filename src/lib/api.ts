@@ -42,6 +42,7 @@ export interface Package {
   itinerary: string[];
   images: ImageRef[];
   youtube_urls: string[];
+  seo?: Record<string, unknown>;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   created_at: string;
   updated_at: string;
@@ -119,6 +120,7 @@ export interface Review {
   comment: string;
   package_id?: string;
   is_featured: boolean;
+  is_verified?: boolean;
   source: string;
   created_at: string;
 }
@@ -140,6 +142,7 @@ export interface Post {
   cover_image: string;
   tags: string[];
   author: string;
+  status?: string;
   published_at: string;
 }
 

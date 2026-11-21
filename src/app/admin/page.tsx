@@ -159,7 +159,7 @@ export default function AdminDashboard() {
                 <YAxis tick={{ fill: "rgba(248,244,233,0.4)", fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 100000).toFixed(0)}L`} />
                 <Tooltip
                   contentStyle={{ background: "#1a1a1a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", color: "#F8F4E9" }}
-                  formatter={(v: number) => [`LKR ${(v / 100).toLocaleString()}`, "Revenue"]}
+                  formatter={(v: any) => [`LKR ${(Number(v || 0) / 100).toLocaleString()}`, "Revenue"]}
                 />
                 <Bar dataKey="amount" fill="#F4B400" radius={[6, 6, 0, 0]} />
               </BarChart>

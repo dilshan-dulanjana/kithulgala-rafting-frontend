@@ -1,20 +1,10 @@
 import type { Metadata } from "next";
-import { Montserrat, Cinzel_Decorative } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const cinzel = Cinzel_Decorative({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
+// Fonts loaded via Google Fonts CDN link in head (no next/font to avoid offline build issues)
+const montserrat = { variable: "--font-sans" };
+const cinzel = { variable: "--font-display" };
 
 export const metadata: Metadata = {
   title: {
