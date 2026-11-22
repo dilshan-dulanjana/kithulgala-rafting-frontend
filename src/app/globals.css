@@ -11,8 +11,8 @@
   --color-charcoal-600: #222222;
   --color-cream: #F8F4E9;
 
-  --font-sans: var(--font-sans), system-ui, sans-serif;
-  --font-display: var(--font-display), Georgia, serif;
+  --font-sans: Montserrat, system-ui, sans-serif;
+  --font-display: Cinzel, Georgia, serif;
 }
 
 :root {
@@ -29,6 +29,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {

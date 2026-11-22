@@ -1,0 +1,24 @@
+name: CI – Landing Page
+
+on:
+  push:
+    branches: ["main", "master", "feat/**"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  build:
+    name: Type-check & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.example.com/api/v1
+          NEXT_PUBLIC_ADMIN_URL: https://admin.example.com

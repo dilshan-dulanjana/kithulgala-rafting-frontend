@@ -1,5 +1,5 @@
 import React from "react";
-import { Suspense } from "react";
+import { api } from "@/lib/api";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HeroSection from "@/components/sections/HeroSection";
@@ -14,7 +14,19 @@ import BlogSection from "@/components/sections/BlogSection";
 import ContactSection from "@/components/sections/ContactSection";
 import { Toaster } from "react-hot-toast";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [sections, settings, packages, events, gallery, reviews, faqs, posts] =
+    await Promise.all([
+      api.sections.getAll(),
+      api.settings.get(),
+      api.packages.list(),
+      api.events.list(),
+      api.media.gallery(),
+      api.reviews.featured(),
+      api.faqs.list(),
+      api.posts.list(),
+    ]);
+
   return (
     <>
       <Toaster
@@ -25,47 +37,38 @@ export default function HomePage() {
             color: "#F8F4E9",
             border: "1px solid rgba(255,255,255,0.1)",
           },
-          success: { iconTheme: { primary: "#4C9A2A", secondary: "#F8F4E9" } },
-          error: { iconTheme: { primary: "#ef4444", secondary: "#F8F4E9" } },
         }}
       />
       <Navbar />
 
       <main>
-        <HeroSection />
-
-        <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="w-8 h-8 border-2 border-sun-yellow border-t-transparent rounded-full animate-spin" /></div>}>
-          <PackagesSection />
-        </Suspense>
-
-        <WhyChooseUs />
-
-        <Suspense fallback={<div className="h-64" />}>
-          <EventsSection />
-        </Suspense>
-
-        <Suspense fallback={<div className="h-64" />}>
-          <GallerySection />
-        </Suspense>
-
-        <Suspense fallback={<div className="h-64" />}>
-          <ReviewsSection />
-        </Suspense>
-
-        <Suspense fallback={<div className="h-64" />}>
-          <BookingSection />
-        </Suspense>
-
-        <FaqSection />
-
-        <Suspense fallback={<div className="h-64" />}>
-          <BlogSection />
-        </Suspense>
-
-        <ContactSection />
+        {sections.hero.visible && <HeroSection data={sections.hero} />}
+        {sections.packages.visible && (
+          <PackagesSection header={sections.packages} packages={packages} />
+        )}
+        {sections.about.visible && <WhyChooseUs data={sections.about} />}
+        {sections.events.visible && (
+          <EventsSection header={sections.events} events={events} />
+        )}
+        {sections.gallery.visible && (
+          <GallerySection header={sections.gallery} media={gallery} />
+        )}
+        {sections.reviews.visible && (
+          <ReviewsSection header={sections.reviews} reviews={reviews} />
+        )}
+        {sections.booking.visible && (
+          <BookingSection header={sections.booking} packages={packages} />
+        )}
+        {sections.faq.visible && <FaqSection header={sections.faq} faqs={faqs} />}
+        {sections.blog.visible && <BlogSection header={sections.blog} posts={posts} />}
+        {sections.contact.visible && (
+          <ContactSection header={sections.contact} settings={settings} />
+        )}
       </main>
 
-      <Footer />
+      {sections.footer.visible && (
+        <Footer data={sections.footer} settings={settings} />
+      )}
     </>
   );
 }

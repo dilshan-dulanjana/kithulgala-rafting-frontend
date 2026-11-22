@@ -118,7 +118,24 @@ Create `.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=your-public-site-key
 ```
+
+Online booking requires a Turnstile site key. Configure server-side token validation in the booking API before deploying public bookings. The companion API currently has stub routes for admin and blog content.
+
+## Site media dashboard
+
+Open `/admin/content` for mobile editing of the hero, about highlights, section headings, packages, events, reviews, FAQs, blog posts, and business details. The media editor is linked from the same screen. Both editors use `SITE_MEDIA_ADMIN_PASSWORD`. Content publishes through the Next.js endpoint `PUT /api/site-content` and is stored in `landing.json` under `SITE_MEDIA_DIR`.
+
+Package, event, review, and blog sections use the public API feeds until an editor publishes a website copy. Use **Use source records again** in a section and publish to resume reading its feed. Website package edits affect the public cards. Booking prices, inventory, and eligibility come from the booking API.
+
+The companion FastAPI project currently has public package and booking routes. Staff sign-in and write operations for packages, events, reviews, blog posts, and settings still need backend implementations before the editor can use FastAPI as its publishing store.
+
+Open `/admin/media` to publish the landing banner, gallery photos and YouTube videos, package photos, blog covers, and event banners. Blog and event controls appear when the API supplies those items or when they have been published from the landing editor. Enter the media password before uploading or publishing. Upload JPEG, PNG, WebP or AVIF images up to 8 MB, or paste an HTTPS image URL. Published changes appear on the next page visit.
+
+Set `SITE_MEDIA_ADMIN_PASSWORD` in `.env.local` to a generated password of at least 16 characters and restart the server. The media dashboard uses its own publishing password while the main admin authentication API is unfinished. Use HTTPS for deployed access.
+
+The app saves settings and uploads in `.site-media/` by default. For deployment on a single Node server, set `SITE_MEDIA_DIR` to a persistent writable directory and include it in backups. Editing and uploads require a persistent filesystem.
 
 ---
 

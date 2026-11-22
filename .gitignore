@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.site-media/
 /out/
 
 # production

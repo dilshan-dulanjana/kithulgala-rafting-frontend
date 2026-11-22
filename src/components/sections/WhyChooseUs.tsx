@@ -1,55 +1,21 @@
 import React from "react";
-import { Shield, Award, Clock, Users, Leaf, Zap } from "lucide-react";
+import { Shield, Award, Clock, Users, Leaf, Zap, Waves, Star } from "lucide-react";
+import type { AboutSectionData } from "@/lib/defaults";
 
-const FEATURES = [
-  {
-    icon: Shield,
-    title: "Safety First",
-    desc: "ISO-certified safety equipment, trained guides with wilderness first aid, and comprehensive pre-trip briefings.",
-    color: "text-leaf-green",
-    bg: "bg-leaf-green/10",
-  },
-  {
-    icon: Award,
-    title: "Expert Guides",
-    desc: "Our internationally certified guides have navigated the Kelani River thousands of times and know every rapid by name.",
-    color: "text-sun-yellow",
-    bg: "bg-sun-yellow/10",
-  },
-  {
-    icon: Clock,
-    title: "Flexible Schedules",
-    desc: "Morning, afternoon, and sunset departures every day of the year. Book online in minutes.",
-    color: "text-leaf-green",
-    bg: "bg-leaf-green/10",
-  },
-  {
-    icon: Users,
-    title: "All Group Sizes",
-    desc: "Solo travelers, couples, families, and corporate groups (up to 100+ people). We cater to all.",
-    color: "text-sun-yellow",
-    bg: "bg-sun-yellow/10",
-  },
-  {
-    icon: Leaf,
-    title: "Eco-Responsible",
-    desc: "Zero waste policy on the river. We actively support local river conservation and reforestation programs.",
-    color: "text-leaf-green",
-    bg: "bg-leaf-green/10",
-  },
-  {
-    icon: Zap,
-    title: "Instant Booking",
-    desc: "Real-time availability, instant email confirmation, and WhatsApp support 24/7.",
-    color: "text-sun-yellow",
-    bg: "bg-sun-yellow/10",
-  },
-];
+const ICON_MAP = {
+  shield: Shield,
+  award: Award,
+  clock: Clock,
+  users: Users,
+  leaf: Leaf,
+  zap: Zap,
+  waves: Waves,
+  star: Star,
+} as const;
 
-export default function WhyChooseUs() {
+export default function WhyChooseUs({ data }: { data: AboutSectionData }) {
   return (
     <section id="about" className="py-20 bg-charcoal-800 relative overflow-hidden">
-      {/* Decorative waves top */}
       <div className="absolute top-0 inset-x-0">
         <svg viewBox="0 0 1440 40" className="w-full" preserveAspectRatio="none" fill="#0A0A0A">
           <path d="M0,20 C360,40 1080,0 1440,20 L1440,0 L0,0 Z" />
@@ -58,57 +24,54 @@ export default function WhyChooseUs() {
 
       <div className="container mx-auto px-4 md:px-6 max-w-7xl relative">
         <div className="grid lg:grid-cols-2 gap-14 items-center">
-          {/* Left: text */}
           <div>
-            <span className="section-subtitle">Why Kithulgala Rafting?</span>
+            <span className="section-subtitle">{data.eyebrow}</span>
             <h2 className="section-title mt-2 mb-6">
-              15 Years of <span className="gradient-text">Wild Adventure</span>
+              {data.title} <span className="gradient-text">{data.highlight}</span>
             </h2>
-            <p className="text-cream/60 leading-relaxed mb-6">
-              Nestled in the heart of Sri Lanka's rainforest, Kithulgala has been the backdrop for Bollywood blockbusters, 
-              international kayak championships, and thousands of personal adventures. The Kelani River offers 
-              everything from serene morning paddles to adrenaline-spiking grade 5 rapids.
-            </p>
-            <p className="text-cream/60 leading-relaxed mb-8">
-              Our team of local guides — born and raised by this river — bring an intimate knowledge of 
-              every bend, every rock, and every perfect wave that makes Kithulgala Rafting your 
-              <span className="text-sun-yellow"> #1 choice in Sri Lanka.</span>
-            </p>
+            {data.paragraphs.map((p, i) => (
+              <p key={i} className="text-cream/65 leading-relaxed mb-5">
+                {p}
+              </p>
+            ))}
 
-            {/* Mini stats */}
-            <div className="grid grid-cols-3 gap-4">
-              {[
-                { n: "5,000+", l: "Happy Rafters" },
-                { n: "15+", l: "Years Running" },
-                { n: "0", l: "Accidents Ever" },
-              ].map(({ n, l }) => (
-                <div key={l} className="text-center p-4 glass-card">
-                  <div className="font-display text-2xl font-bold text-sun-yellow">{n}</div>
-                  <div className="text-cream/40 text-xs mt-1">{l}</div>
-                </div>
-              ))}
-            </div>
+            {data.mini_stats.length > 0 && (
+              <div className="grid grid-cols-3 gap-4 mt-6">
+                {data.mini_stats.map((st, idx) => (
+                  <div key={idx} className="text-center p-4 glass-card">
+                    <div className="font-display text-2xl font-bold text-sun-yellow">{st.value}</div>
+                    <div className="text-cream/45 text-xs mt-1">{st.label}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Right: feature grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {FEATURES.map(({ icon: Icon, title, desc, color, bg }) => (
-              <div
-                key={title}
-                className="glass-card p-5 hover:border-white/20 transition-all group hover:-translate-y-1"
-              >
-                <div className={`w-10 h-10 ${bg} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
-                  <Icon className={`w-5 h-5 ${color}`} />
+            {data.features.map((feat, idx) => {
+              const Icon = ICON_MAP[feat.icon as keyof typeof ICON_MAP] ?? Shield;
+              const isGreen = idx % 2 === 0;
+              return (
+                <div
+                  key={idx}
+                  className="glass-card p-5 hover:border-white/20 transition-all group hover:-translate-y-1"
+                >
+                  <div
+                    className={`w-10 h-10 ${
+                      isGreen ? "bg-leaf-green/10" : "bg-sun-yellow/10"
+                    } rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}
+                  >
+                    <Icon className={`w-5 h-5 ${isGreen ? "text-leaf-green" : "text-sun-yellow"}`} />
+                  </div>
+                  <h4 className="font-semibold text-cream mb-1.5">{feat.title}</h4>
+                  <p className="text-cream/45 text-sm leading-relaxed">{feat.description}</p>
                 </div>
-                <h4 className="font-semibold text-cream mb-1.5">{title}</h4>
-                <p className="text-cream/40 text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Bottom wave */}
       <div className="absolute bottom-0 inset-x-0">
         <svg viewBox="0 0 1440 40" className="w-full" preserveAspectRatio="none" fill="#0A0A0A">
           <path d="M0,20 C360,0 1080,40 1440,20 L1440,40 L0,40 Z" />

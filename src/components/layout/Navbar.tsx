@@ -14,7 +14,7 @@ const NAV_LINKS = [
   { label: "Contact", href: "/#contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ phone = "+94 77 123 4567" }: { phone?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -35,13 +35,9 @@ export default function Navbar() {
     >
       <div className="container mx-auto px-4 md:px-6 max-w-7xl">
         <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="relative">
-              <div className="w-10 h-10 bg-sun-yellow rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Waves className="w-5 h-5 text-charcoal" />
-              </div>
-              <div className="absolute -inset-1 bg-sun-yellow/20 rounded-full blur opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="w-10 h-10 bg-sun-yellow rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+              <Waves className="w-5 h-5 text-charcoal" />
             </div>
             <div>
               <span className="font-display font-bold text-cream text-lg leading-tight block">
@@ -53,35 +49,31 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="px-4 py-2 text-cream/80 hover:text-sun-yellow font-medium transition-colors duration-200 text-sm relative group"
+                className="px-4 py-2 text-cream/80 hover:text-sun-yellow font-medium transition-colors text-sm"
               >
                 {link.label}
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-sun-yellow group-hover:w-4/5 transition-all duration-300 rounded-full" />
               </Link>
             ))}
           </nav>
 
-          {/* CTA */}
           <div className="hidden md:flex items-center gap-3">
             <a
-              href="tel:+94771234567"
+              href={`tel:${phone}`}
               className="flex items-center gap-2 text-cream/70 hover:text-sun-yellow transition-colors text-sm"
             >
               <Phone className="w-4 h-4" />
-              <span>+94 77 123 4567</span>
+              <span>{phone}</span>
             </a>
             <Link href="/#booking" className="btn-primary text-sm py-2 px-5">
               Book Now
             </Link>
           </div>
 
-          {/* Mobile toggle */}
           <button
             className="md:hidden p-2 text-cream hover:text-sun-yellow transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -92,7 +84,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu */}
       <div
         className={cn(
           "md:hidden overflow-hidden transition-all duration-300 bg-charcoal border-b border-white/5",
@@ -104,7 +95,7 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="px-4 py-3 text-cream/80 hover:text-sun-yellow hover:bg-white/5 rounded-xl transition-all font-medium"
+              className="px-4 py-3 text-cream/80 hover:text-sun-yellow hover:bg-white/5 rounded-xl font-medium"
               onClick={() => setMenuOpen(false)}
             >
               {link.label}
