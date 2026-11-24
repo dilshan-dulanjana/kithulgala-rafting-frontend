@@ -1,15 +1,15 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, Waves, Phone } from "lucide-react";
+import { Menu, X, Waves, Phone, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
+  { label: "Activities", href: "/#booking" },
   { label: "Packages", href: "/#packages" },
   { label: "Gallery", href: "/#gallery" },
-  { label: "Events", href: "/#events" },
-  { label: "Blog", href: "/#blog" },
   { label: "About", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ];
@@ -17,6 +17,7 @@ const NAV_LINKS = [
 export default function Navbar({ phone = "+94 77 123 4567" }: { phone?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { customer } = useCustomerAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -64,11 +65,18 @@ export default function Navbar({ phone = "+94 77 123 4567" }: { phone?: string }
           <div className="hidden md:flex items-center gap-3">
             <a
               href={`tel:${phone}`}
-              className="flex items-center gap-2 text-cream/70 hover:text-sun-yellow transition-colors text-sm"
+              className="flex items-center gap-1.5 text-cream/70 hover:text-sun-yellow transition-colors text-sm"
             >
               <Phone className="w-4 h-4" />
               <span>{phone}</span>
             </a>
+            <Link
+              href="/account"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 text-cream/90 hover:border-sun-yellow hover:text-sun-yellow text-sm font-medium transition-colors"
+            >
+              <User className="w-4 h-4" />
+              {customer ? customer.name.split(" ")[0] : "Sign In"}
+            </Link>
             <Link href="/#booking" className="btn-primary text-sm py-2 px-5">
               Book Now
             </Link>
@@ -101,15 +109,14 @@ export default function Navbar({ phone = "+94 77 123 4567" }: { phone?: string }
               {link.label}
             </Link>
           ))}
-          <div className="pt-3 border-t border-white/10 mt-2">
-            <Link
-              href="/#booking"
-              className="btn-primary w-full justify-center"
-              onClick={() => setMenuOpen(false)}
-            >
-              Book Your Adventure
-            </Link>
-          </div>
+          <Link
+            href="/account"
+            className="px-4 py-3 text-sun-yellow hover:bg-white/5 rounded-xl font-semibold flex items-center gap-2"
+            onClick={() => setMenuOpen(false)}
+          >
+            <User className="w-4 h-4" />
+            {customer ? `My Bookings (${customer.name})` : "Sign In / Create Account"}
+          </Link>
         </nav>
       </div>
     </header>

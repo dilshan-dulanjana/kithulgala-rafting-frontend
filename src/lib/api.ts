@@ -1,6 +1,5 @@
 /**
- * Public-only typed API client for Kithulgala Rafting Landing Page.
- * Server fetches use API_INTERNAL_URL (Docker DNS) when available, with Next.js ISR tag "content".
+ * Public + Customer-authenticated API client for Kithulgala Rafting Landing Page.
  */
 import {
   DEFAULT_SECTIONS,
@@ -30,11 +29,16 @@ async function serverGet<T>(path: string, fallback: T): Promise<T> {
   }
 }
 
-async function clientRequest<T>(path: string, options?: RequestInit): Promise<T> {
+async function clientRequest<T>(
+  path: string,
+  options?: RequestInit,
+  token?: string | null
+): Promise<T> {
   const res = await fetch(`${BROWSER_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.headers ?? {}),
     },
   });
@@ -54,9 +58,82 @@ export interface PricingTier {
 }
 
 export interface ImageRef {
-  media_id: string;
+  media_id?: string;
   url: string;
   alt: string;
+}
+
+export interface Activity {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  images: ImageRef[];
+  duration_minutes: number;
+  difficulty: string;
+  price_local: number; // minor units LKR
+  price_foreign: number; // minor units USD
+  is_active: boolean;
+  order: number;
+}
+
+export interface CalendarSlot {
+  slot: string;
+  status: "AVAILABLE" | "BOOKED" | "BLOCKED" | "PAST";
+  available: boolean;
+}
+
+export interface CalendarDay {
+  date: string;
+  is_past: boolean;
+  fully_booked: boolean;
+  available_slots_count: number;
+  slots: CalendarSlot[];
+}
+
+export interface CalendarResponse {
+  month: string;
+  time_slots: string[];
+  days: CalendarDay[];
+}
+
+export interface CustomerProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  is_local: boolean;
+  bookings_count: number;
+}
+
+export interface CustomerBooking {
+  id: string;
+  reference: string;
+  date: string;
+  slot: string;
+  activities: {
+    activity_id: string;
+    name: string;
+    unit_price: number;
+    currency: string;
+    quantity: number;
+    subtotal: number;
+  }[];
+  guests: { adults?: number; children?: number; audience?: string };
+  price_snapshot: {
+    lines?: { label: string; amount: number }[];
+    subtotal?: number;
+    discount?: number;
+    total?: number;
+    currency?: string;
+  };
+  status: string;
+  payment_status: string;
+  payment_method?: string;
+  paid_amount?: number;
+  notes?: string;
+  created_at: string;
 }
 
 export interface Package {
@@ -140,6 +217,28 @@ export interface MediaItem {
   folder?: string;
 }
 
+export interface VideoItem {
+  id: string;
+  youtube_url: string;
+  youtube_id: string;
+  title: string;
+  description: string;
+  thumbnail_url: string;
+}
+
+export interface CheckoutIn {
+  date: string;
+  slot: string;
+  audience: "LOCAL" | "FOREIGN";
+  adults: number;
+  children: number;
+  activity_ids: string[];
+  package_id?: string;
+  promo_code?: string;
+  phone?: string;
+  notes?: string;
+}
+
 export interface BookingCreateIn {
   package_slug: string;
   date: string;
@@ -196,6 +295,13 @@ export const api = {
       return { ...DEFAULT_SETTINGS, ...raw };
     },
   },
+  activities: {
+    list: () => serverGet<Activity[]>("/activities", []),
+  },
+  calendar: {
+    get: (month: string) =>
+      clientRequest<CalendarResponse>(`/availability/calendar?month=${month}`),
+  },
   packages: {
     list: () => serverGet<Package[]>("/packages", []),
   },
@@ -204,6 +310,9 @@ export const api = {
   },
   media: {
     gallery: () => serverGet<MediaItem[]>("/media?folder=gallery", []),
+  },
+  videos: {
+    list: () => serverGet<VideoItem[]>("/videos", []),
   },
   reviews: {
     featured: () => serverGet<Review[]>("/content/reviews?featured=true", []),
@@ -214,7 +323,36 @@ export const api = {
   posts: {
     list: () => serverGet<Post[]>("/content/posts", []),
   },
+  customerAuth: {
+    register: (data: {
+      name: string;
+      email: string;
+      phone: string;
+      password: string;
+      country?: string;
+      is_local?: boolean;
+    }) =>
+      clientRequest<{ access_token: string; customer: CustomerProfile }>(
+        "/customer-auth/register",
+        { method: "POST", body: JSON.stringify(data) }
+      ),
+    login: (email: string, password: string) =>
+      clientRequest<{ access_token: string; customer: CustomerProfile }>(
+        "/customer-auth/login",
+        { method: "POST", body: JSON.stringify({ email, password }) }
+      ),
+    me: (token: string) =>
+      clientRequest<CustomerProfile>("/customer-auth/me", {}, token),
+    myBookings: (token: string) =>
+      clientRequest<CustomerBooking[]>("/customer-auth/bookings", {}, token),
+  },
   bookings: {
+    checkout: (payload: CheckoutIn, token: string) =>
+      clientRequest<CustomerBooking>(
+        "/bookings/checkout",
+        { method: "POST", body: JSON.stringify(payload) },
+        token
+      ),
     create: (payload: BookingCreateIn) =>
       clientRequest<BookingOut>("/bookings", {
         method: "POST",

@@ -1,32 +1,58 @@
 import React from "react";
-import BookingForm from "@/components/booking/BookingForm";
-import type { Package } from "@/lib/api";
+import BookingExperience from "@/components/booking/BookingExperience";
+import type { Activity } from "@/lib/api";
 import type { BookingSectionData } from "@/lib/defaults";
 
-const FALLBACK_PACKAGES: Package[] = [
+const FALLBACK_ACTIVITIES: Activity[] = [
   {
-    id: "1", title: "Classic Rafting (2h)", slug: "classic",
-    summary: "Grade 2-3 rapids, perfect for beginners",
-    description_html: "", duration_minutes: 120, difficulty: "MODERATE",
-    min_age: 12, capacity_per_slot: 20, slots: ["08:00", "12:00", "15:00"],
-    pricing: [
-      { audience: "LOCAL", age_group: "ADULT", currency: "LKR", amount: 450000 },
-      { audience: "FOREIGN", age_group: "ADULT", currency: "USD", amount: 3500 },
-    ],
-    inclusions: ["Safety gear", "Guide", "Refreshments"],
-    exclusions: [], itinerary: [], images: [], youtube_urls: [],
-    status: "PUBLISHED", created_at: "", updated_at: "",
+    id: "act-rafting",
+    name: "White Water Rafting",
+    slug: "white-water-rafting",
+    description: "5 km thrilling ride through 5 major rapids & 4 minor rapids on the Kelani River.",
+    images: [{ url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80", alt: "White Water Rafting" }],
+    duration_minutes: 120,
+    difficulty: "MODERATE",
+    price_local: 450000,
+    price_foreign: 3500,
+    is_active: true,
+    order: 0,
+  },
+  {
+    id: "act-canyoning",
+    name: "Waterfall Canyoning",
+    slug: "waterfall-canyoning",
+    description: "Slide down natural rock water slides and jump into crystal-clear jungle pools.",
+    images: [{ url: "https://images.unsplash.com/photo-1534009916851-c89aeb90e5b3?w=600&q=80", alt: "Waterfall Canyoning" }],
+    duration_minutes: 90,
+    difficulty: "HARD",
+    price_local: 350000,
+    price_foreign: 2800,
+    is_active: true,
+    order: 1,
+  },
+  {
+    id: "act-confidence",
+    name: "Confidence Jump & Stream Sliding",
+    slug: "confidence-jump",
+    description: "Safe guided rock jumps and natural river sliding in Kithulgala rainforest.",
+    images: [{ url: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80", alt: "Confidence Jump" }],
+    duration_minutes: 60,
+    difficulty: "EASY",
+    price_local: 250000,
+    price_foreign: 2000,
+    is_active: true,
+    order: 2,
   },
 ];
 
 export default function BookingSection({
   header,
-  packages,
+  activities,
 }: {
   header: BookingSectionData;
-  packages: Package[];
+  activities: Activity[];
 }) {
-  const list = packages.length ? packages : FALLBACK_PACKAGES;
+  const list = activities.length ? activities : FALLBACK_ACTIVITIES;
 
   return (
     <section id="booking" className="py-20 bg-charcoal-800 relative overflow-hidden">
@@ -37,11 +63,11 @@ export default function BookingSection({
             {header.title} <span className="gradient-text">{header.highlight}</span>
           </h2>
           {header.subtitle && (
-            <p className="text-cream/55 mt-4 max-w-xl mx-auto">{header.subtitle}</p>
+            <p className="text-cream/55 mt-4 max-w-2xl mx-auto">{header.subtitle}</p>
           )}
         </div>
 
-        <BookingForm packages={list} />
+        <BookingExperience activities={list} />
 
         {header.trust_badges.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-cream/40 text-sm">

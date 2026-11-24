@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { api } from "@/lib/api";
+import { CustomerAuthProvider } from "@/lib/customer-auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await api.settings.get();
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="font-sans bg-charcoal text-cream antialiased" suppressHydrationWarning>
-        {children}
+        <CustomerAuthProvider>{children}</CustomerAuthProvider>
       </body>
     </html>
   );

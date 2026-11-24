@@ -15,10 +15,11 @@ import ContactSection from "@/components/sections/ContactSection";
 import { Toaster } from "react-hot-toast";
 
 export default async function HomePage() {
-  const [sections, settings, packages, events, gallery, reviews, faqs, posts] =
+  const [sections, settings, activities, packages, events, gallery, reviews, faqs, posts] =
     await Promise.all([
       api.sections.getAll(),
       api.settings.get(),
+      api.activities.list(),
       api.packages.list(),
       api.events.list(),
       api.media.gallery(),
@@ -27,8 +28,26 @@ export default async function HomePage() {
       api.posts.list(),
     ]);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristAttraction",
+    name: "Kithulgala Rafting Adventures",
+    description: settings.seo_description,
+    telephone: settings.phone_number,
+    email: settings.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: settings.address,
+      addressCountry: "LK",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Toaster
         position="top-right"
         toastOptions={{
@@ -39,10 +58,13 @@ export default async function HomePage() {
           },
         }}
       />
-      <Navbar />
+      <Navbar phone={settings.phone_number} />
 
       <main>
         {sections.hero.visible && <HeroSection data={sections.hero} />}
+        {sections.booking.visible && (
+          <BookingSection header={sections.booking} activities={activities} />
+        )}
         {sections.packages.visible && (
           <PackagesSection header={sections.packages} packages={packages} />
         )}
@@ -55,9 +77,6 @@ export default async function HomePage() {
         )}
         {sections.reviews.visible && (
           <ReviewsSection header={sections.reviews} reviews={reviews} />
-        )}
-        {sections.booking.visible && (
-          <BookingSection header={sections.booking} packages={packages} />
         )}
         {sections.faq.visible && <FaqSection header={sections.faq} faqs={faqs} />}
         {sections.blog.visible && <BlogSection header={sections.blog} posts={posts} />}
