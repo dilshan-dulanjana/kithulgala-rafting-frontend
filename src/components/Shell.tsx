@@ -4,11 +4,11 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 
 /** Header, main landmark and footer for every page except the landing page's extras. */
-export async function Shell({ children }: { children: ReactNode }) {
+export async function Shell({ children, overHero }: { children: ReactNode; overHero?: boolean }) {
   const [sections, settings] = await Promise.all([getSections(), getSettings()]);
   return (
     <>
-      <Header />
+      <Header overHero={overHero} />
       <main id="main" className="min-h-[70svh]">
         {children}
       </main>

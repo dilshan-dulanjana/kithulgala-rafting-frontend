@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Phone, Star } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -12,9 +12,18 @@ import { Photo } from "@/components/Photo";
 import { RiverSteps } from "@/components/RiverSteps";
 import { Shell } from "@/components/Shell";
 import { StickyBook } from "@/components/StickyBook";
+import { Wave } from "@/components/Wave";
 import { siteUrl } from "@/lib/config";
 import * as content from "@/lib/content";
 import { day, jsonLd, whatsapp } from "@/lib/format";
+
+/** Ratings are counted in helmets. */
+const Helmet = () => (
+  <svg viewBox="0 0 24 20" aria-hidden="true" className="h-6 w-7">
+    <path d="M2 14a10 11 0 0 1 20 0v3H2z" className="fill-helmet" />
+    <path d="M8 13V6M12 12V4.5M16 13V6M1 17.5h22" strokeWidth="1.8" strokeLinecap="round" className="stroke-ink" />
+  </svg>
+);
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -38,7 +47,7 @@ export default async function HomePage() {
   const whatsappUrl = chat ? whatsapp(chat, "Hello, I have a question about rafting in Kithulgala.") : "";
 
   return (
-    <Shell>
+    <Shell overHero={s.hero.visible}>
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -58,7 +67,7 @@ export default async function HomePage() {
       {s.hero.visible && <Hero data={s.hero} openDays={openDays} />}
 
       {s.events.visible && offers.length > 0 && (
-        <section id="events" className="wrap band pt-4">
+        <section id="events" className="wrap band">
           <Heading {...s.events} />
           <Offers offers={offers} packages={packages} />
         </section>
@@ -66,19 +75,22 @@ export default async function HomePage() {
 
       {s.packages.visible && packages.length > 0 && (
         <section id="packages" className="bg-foam">
-          <div className="wrap band">
-            <Heading {...s.packages} />
-            <PackageList packages={packages} />
+          <div className="bg-mist">
+            <div className="wrap pt-16 pb-2 sm:pt-24">
+              <Heading {...s.packages} />
+            </div>
           </div>
+          <PackageList packages={packages} />
         </section>
       )}
 
       {s.activities.visible && activities.length > 0 && (
-        <section id="activities" className="bg-river text-foam [&_h2+p]:text-reed">
-          <div className="wrap band">
+        <section id="activities" className="relative bg-river text-foam [&_h2+p]:text-reed">
+          <div className="wrap band pb-32 sm:pb-44">
             <Heading {...s.activities} />
             <ActivityPicker activities={activities} />
           </div>
+          <Wave level="MODERATE" className="text-mist" />
         </section>
       )}
 
@@ -90,11 +102,13 @@ export default async function HomePage() {
       )}
 
       {s.gallery.visible && gallery.length + videos.length > 0 && (
-        <section id="gallery" className="wrap band pt-0">
-          <Heading {...s.gallery} />
+        <section id="gallery" className="band overflow-hidden pt-0">
+          <div className="wrap">
+            <Heading {...s.gallery} />
+          </div>
           {gallery.length > 0 && <Gallery items={gallery} />}
           {videos.length > 0 && (
-            <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            <ul className="wrap mt-10 grid gap-4 md:grid-cols-2">
               {videos.slice(0, 4).map((v) => (
                 <li key={v.id}>
                   <iframe
@@ -114,7 +128,7 @@ export default async function HomePage() {
       {s.about.visible && (
         <section id="about" className="bg-foam">
           <div className="wrap band grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-            <div>
+            <div className="self-start lg:sticky lg:top-28">
               <h2>{s.about.title}</h2>
               <div className="mt-6 space-y-4 text-lg text-moss">
                 {s.about.paragraphs.map((p) => (
@@ -130,8 +144,8 @@ export default async function HomePage() {
             <dl className="divide-y divide-reed border-y border-reed self-start">
               {s.about.features.map((f) => (
                 <div key={f.title} className="py-6">
-                  <dt className="font-display text-3xl leading-none font-extrabold">{f.title}</dt>
-                  <dd className="mt-2 text-moss">{f.description}</dd>
+                  <dt className="font-display text-4xl leading-none font-extrabold sm:text-5xl">{f.title}</dt>
+                  <dd className="mt-3 text-lg text-moss">{f.description}</dd>
                 </div>
               ))}
             </dl>
@@ -144,15 +158,18 @@ export default async function HomePage() {
           <div className="wrap">
             <Heading {...s.reviews} />
           </div>
-          <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:px-8 xl:px-[calc((100vw-72rem)/2+2rem)]">
+          <ul
+            tabIndex={0} // so the arrow keys can scroll it
+            aria-label={s.reviews.title}
+            className="flex snap-x snap-mandatory gap-8 overflow-x-auto px-5 pb-4 sm:gap-16 sm:px-8 xl:px-[calc((100vw-72rem)/2+2rem)]">
             {reviews.map((r) => (
-              <li key={r.id} className="w-[82vw] max-w-md shrink-0 snap-center border-t-4 border-helmet bg-foam p-6">
-                <p className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>
+              <li key={r.id} className="flex w-[86vw] max-w-2xl shrink-0 snap-center flex-col">
+                <p className="flex gap-1.5" role="img" aria-label={`${r.rating} out of 5 stars`}>
                   {Array.from({ length: r.rating }, (_, i) => (
-                    <Star key={i} size={18} aria-hidden="true" className="fill-helmet text-helmet" />
+                    <Helmet key={i} />
                   ))}
                 </p>
-                <blockquote className="mt-3 whitespace-pre-line">{r.comment}</blockquote>
+                <blockquote className="mt-4 text-2xl leading-snug font-semibold whitespace-pre-line sm:text-3xl">{r.comment}</blockquote>
                 <p className="mt-4 font-bold">
                   {r.customer_name}
                   {r.country && <span className="font-normal text-moss">, {r.country}</span>}
@@ -208,7 +225,8 @@ export default async function HomePage() {
       )}
 
       {s.contact.visible && (
-        <section id="contact" className="wrap band">
+        <section id="contact" className="relative bg-river text-foam [&_h2+p]:text-reed">
+         <div className="wrap band pb-28 sm:pb-40">
           <Heading {...s.contact} />
           <ul className="grid gap-3 text-lg sm:grid-cols-3">
             {whatsappUrl && (
@@ -220,7 +238,7 @@ export default async function HomePage() {
             )}
             {settings.phone_number && (
               <li>
-                <a href={`tel:${settings.phone_number.replace(/[^+\d]/g, "")}`} className="btn btn-line w-full">
+                <a href={`tel:${settings.phone_number.replace(/[^+\d]/g, "")}`} className="btn btn-light w-full">
                   <Phone aria-hidden="true" /> {settings.phone_number}
                 </a>
               </li>
@@ -233,23 +251,25 @@ export default async function HomePage() {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-line w-full"
+                className="btn btn-light w-full"
               >
                 <MapPin aria-hidden="true" /> Open the map
               </a>
             </li>
           </ul>
-          <address className="mt-6 text-moss not-italic">
+          <address className="mt-6 not-italic">
             {settings.address}
             {settings.email && (
               <>
                 <br />
-                <a href={`mailto:${settings.email}`} className="link">
+                <a href={`mailto:${settings.email}`} className="font-semibold underline underline-offset-4 hover:text-helmet">
                   {settings.email}
                 </a>
               </>
             )}
           </address>
+         </div>
+         <Wave level="MODERATE" className="text-ink" />
         </section>
       )}
       <StickyBook whatsappUrl={whatsappUrl} />

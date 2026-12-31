@@ -24,4 +24,6 @@ The browser tests cover a guest choosing a trip, registering, returning to that 
 
 **Photos.** Upload them in the admin app. A phone shows the "tall photo" at the top of the home page, so choose that one with most care. The pictures in `public/prototype` are stand-ins until real ones are uploaded.
 
+**The water.** `LiveWater.tsx` makes the river in the hero photo flow, using the graphics chip. It finds the water by itself: the lower, greyish part of the photo, away from bright vests and rafts. It switches itself off on slow devices, for people who ask for less motion, and with the pause button. Photos linked from other websites stay still, so upload the hero photo instead. `Wave.tsx` draws the running edges; their size on a package is its difficulty.
+
 **Where things are.** `src/lib/selection.ts` keeps a booking's choices in the address and decides where sign-in may return to. `src/lib/session.tsx` handles sign-in. `src/lib/content.ts` loads and caches content. Colours and type are at the top of `src/app/globals.css`.

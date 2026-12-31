@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Sections, SiteSettings } from "@/lib/types";
+import { Wave } from "./Wave";
 
 export function Footer({ data, settings }: { data: Sections["footer"]; settings: SiteSettings }) {
   const social = [
@@ -9,7 +10,7 @@ export function Footer({ data, settings }: { data: Sections["footer"]; settings:
     ["Tripadvisor", settings.tripadvisor_url],
   ].filter(([, url]) => url);
   return (
-    <footer className="bg-ink pt-14 pb-28 text-foam sm:pb-14">
+    <footer className="relative overflow-hidden bg-ink pt-14 text-foam">
       <div className="wrap grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="font-display text-4xl font-extrabold">Kithulgala Rafting</p>
@@ -31,9 +32,14 @@ export function Footer({ data, settings }: { data: Sections["footer"]; settings:
           </nav>
         )}
       </div>
-      <p className="wrap mt-12 text-sm text-reed">
+      <p className="wrap relative z-10 mt-12 text-sm text-reed">
         © {new Date().getFullYear()} {data.copyright}
       </p>
+      {/* The name goes under, the same water that opened the page. */}
+      <div aria-hidden="true" className="relative mt-6 h-[29vw] max-h-[30rem] overflow-hidden pb-[env(safe-area-inset-bottom)] select-none max-md:mb-14">
+        <p className="text-center font-display text-[23vw] leading-[0.95] font-black text-helmet 2xl:text-[22rem]">Kithulgala</p>
+        <Wave level="MODERATE" className="h-[55%]! text-river" />
+      </div>
     </footer>
   );
 }

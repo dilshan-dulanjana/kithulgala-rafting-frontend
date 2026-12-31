@@ -1,7 +1,7 @@
 "use client";
 import { Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/lib/session";
 
 const LINKS = [
@@ -12,7 +12,15 @@ const LINKS = [
   ["Find us", "/#contact"],
 ];
 
-export function Header() {
+/** `overHero`: see-through until the page scrolls, so the hero photo reaches the top of the screen. */
+export function Header({ overHero = false }: { overHero?: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!overHero) return;
+    const update = () => setScrolled(scrollY > 24);
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, [overHero]);
   const { status, customer } = useSession();
   const menu = useRef<HTMLDialogElement>(null);
   const account = status === "in" ? "/account" : "/login";
@@ -20,7 +28,7 @@ export function Header() {
   const close = () => menu.current?.close();
 
   return (
-    <header className="sticky top-0 z-40 bg-ink text-foam">
+    <header className={`sticky top-0 z-40 text-foam transition-colors duration-300 ${overHero && !scrolled ? "bg-transparent" : "bg-ink"}`}>
       <div className="wrap flex h-16 items-center justify-between gap-4">
         <Link href="/" className="font-display text-2xl leading-none font-extrabold">
           Kithulgala Rafting

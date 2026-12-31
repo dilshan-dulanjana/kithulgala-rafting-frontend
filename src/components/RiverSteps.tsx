@@ -1,10 +1,11 @@
 import type { Sections } from "@/lib/types";
+import { RiverRaft } from "./RiverRaft";
 
 const CURRENT: [number, number, string][] = [
-  [-13, 1.5, "46 30 18 90 70 54"],
-  [-5, 2.5, "8 70 60 34 22 110"],
-  [4, 1.5, "90 60 26 44"],
-  [12, 2, "30 96 54 28 12 70"],
+  [-14, 4, "70 160 26 210"],
+  [-4, 2, "24 130 90 170"],
+  [5, 5, "50 240 34 150"],
+  [13, 2, "110 120 18 190"],
 ];
 
 /** The booking steps sit on a river that bends once per step. */
@@ -18,13 +19,16 @@ export function RiverSteps({ steps }: { steps: Sections["steps"]["steps"] }) {
   const d = `M50 0${course.join("")}`;
   return (
     <div className="relative">
+      <div className="absolute inset-y-0 left-0 w-28 sm:left-1/2 sm:w-72 sm:-translate-x-1/2">
       <svg
         viewBox={`0 0 100 ${height}`}
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="river-run absolute inset-y-0 left-0 h-full w-24 sm:left-1/2 sm:w-48 sm:-translate-x-1/2"
+        className="absolute inset-0 size-full overflow-visible mask-y-from-94% mask-y-to-100%"
       >
-        <path d={d} fill="none" strokeWidth="44" vectorEffect="non-scaling-stroke" className="stroke-river" />
+        {/* Shallows along both banks, then the deep water. */}
+        <path d={d} fill="none" vectorEffect="non-scaling-stroke" className="stroke-reed [stroke-width:58] sm:[stroke-width:136]" />
+        <path d={d} fill="none" vectorEffect="non-scaling-stroke" className="stroke-river [stroke-width:46] sm:[stroke-width:104]" />
         {/* Uneven streaks of current. One even dashed line would read as a road. */}
         {CURRENT.map(([shift, width, dash]) => (
           <path
@@ -36,18 +40,20 @@ export function RiverSteps({ steps }: { steps: Sections["steps"]["steps"] }) {
             strokeLinecap="round"
             strokeDasharray={dash}
             vectorEffect="non-scaling-stroke"
-            className="stroke-mist/45"
+            className="stroke-mist/35"
           />
         ))}
       </svg>
+      <RiverRaft course={d} height={height} />
+      </div>
       <ol>
         {steps.map((step, i) => (
           <li
             key={step.title}
-            className={`relative flex min-h-40 flex-col justify-center py-6 pl-28 sm:min-h-44 sm:w-1/2 sm:pl-0 ${i % 2 ? "sm:pr-36 sm:text-right" : "sm:ml-auto sm:pl-36"}`}
+            className={`relative flex min-h-48 flex-col justify-center py-6 pl-34 sm:min-h-64 sm:w-1/2 sm:pl-0 ${i % 2 ? "sm:pr-48 sm:text-right" : "sm:ml-auto sm:pl-48"}`}
           >
-            <h3 className="text-3xl sm:text-4xl">{step.title}</h3>
-            <p className={`mt-2 max-w-sm text-moss ${i % 2 ? "sm:ml-auto" : ""}`}>{step.description}</p>
+            <h3 className="text-4xl sm:text-6xl">{step.title}</h3>
+            <p className={`mt-2 max-w-sm text-moss sm:text-lg ${i % 2 ? "sm:ml-auto" : ""}`}>{step.description}</p>
           </li>
         ))}
       </ol>

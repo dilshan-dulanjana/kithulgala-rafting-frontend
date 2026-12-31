@@ -1,43 +1,62 @@
 "use client";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import { reducedMotion } from "@/lib/motion";
 import type { MediaItem } from "@/lib/types";
 import { Photo } from "./Photo";
 
 export function Gallery({ items }: { items: MediaItem[] }) {
   const viewer = useRef<HTMLDialogElement>(null);
+  const strip = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
-  const [all, setAll] = useState(false);
-  const shown = all ? items : items.slice(0, 5);
-  // An odd number of small photos would leave a gap, so the last one is made wide.
-  const wide = (i: number) => i > 0 && i === shown.length - 1 && shown.length % 2 === 0;
   const current = items[index];
   const step = (by: number) => setIndex((i) => (i + by + items.length) % items.length);
 
+  const drift = (way: number) => {
+    const s = strip.current;
+    s?.scrollBy({ left: way * s.clientWidth * 0.7, behavior: reducedMotion() ? "auto" : "smooth" });
+  };
+
   return (
     <>
-      <ul className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
-        {shown.map((m, i) => (
-          <li key={m.id} className={i === 0 ? "col-span-2 row-span-2" : wide(i) ? "col-span-2" : ""}>
+      <ul
+        ref={strip}
+        className="no-bar flex snap-x scroll-px-5 items-start gap-3 overflow-x-auto px-5 pb-2 sm:gap-5 sm:scroll-px-8 sm:px-8 xl:scroll-px-[calc((100vw-72rem)/2+2rem)] xl:px-[calc((100vw-72rem)/2+2rem)]"
+      >
+        {items.map((m, i) => (
+          <li
+            key={m.id}
+            className={`h-(--tall) w-[min(80vw,calc(var(--tall)*var(--shape)))] shrink-0 snap-start [--tall:18rem] sm:[--tall:26rem] ${i % 2 ? "mt-16 sm:mt-28" : "mb-16 sm:mb-28"}`}
+            // Every photo keeps its own shape, within reason.
+            style={{ "--shape": Math.min(Math.max(m.width / m.height || 1.4, 0.7), 1.6) } as CSSProperties}
+          >
             <button
               type="button"
               aria-label={`Open photo: ${m.alt || m.caption || i + 1}`}
-              className={`relative block w-full overflow-hidden ${wide(i) ? "aspect-[2/1]" : "aspect-square"}`}
+              className="group relative block size-full overflow-hidden rounded-md"
               onClick={() => {
                 setIndex(i);
                 viewer.current?.showModal();
               }}
             >
-              <Photo src={m.url} alt="" sizes={i === 0 || wide(i) ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"} />
+              <Photo
+                src={m.url}
+                alt=""
+                sizes="(min-width: 640px) 42rem, 29rem"
+                className="transition-transform duration-700 group-hover:scale-105"
+              />
             </button>
           </li>
         ))}
       </ul>
-      {!all && items.length > shown.length && (
-        <button type="button" className="btn btn-line mt-6" onClick={() => setAll(true)}>
-          Show all {items.length} photos
+      <div className="wrap mt-4 hidden gap-3 md:flex">
+        <button type="button" aria-label="Earlier photos" className="btn btn-line w-14 px-0" onClick={() => drift(-1)}>
+          <ChevronLeft aria-hidden="true" />
         </button>
-      )}
+        <button type="button" aria-label="More photos" className="btn btn-line w-14 px-0" onClick={() => drift(1)}>
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
       <dialog
         ref={viewer}
         aria-label="Photo viewer"
