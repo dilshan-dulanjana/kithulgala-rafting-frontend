@@ -1,39 +1,44 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Big_Shoulders, Hanken_Grotesk } from "next/font/google";
+import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/config";
+import { getSettings } from "@/lib/content";
+import { SessionProvider } from "@/lib/session";
+import { connection } from "next/server";
 import "./globals.css";
-import { api } from "@/lib/api";
-import { CustomerAuthProvider } from "@/lib/customer-auth";
+
+const shoulders = Big_Shoulders({ subsets: ["latin"], variable: "--font-shoulders", display: "swap", adjustFontFallback: false });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
+
+export const viewport: Viewport = { themeColor: "#0e2a20", viewportFit: "cover" };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const s = await api.settings.get();
+  await connection();
+  const s = await getSettings().catch(() => null);
+  const title = s?.seo_title || "White Water Rafting in Kithulgala, Sri Lanka";
+  const description = s?.seo_description || "";
   return {
-    title: {
-      default: s.seo_title,
-      template: `%s | Kithulgala Rafting`,
-    },
-    description: s.seo_description,
-    keywords: s.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean),
-    openGraph: {
-      title: s.seo_title,
-      description: s.seo_description,
-      type: "website",
-      locale: "en_LK",
-    },
+    metadataBase: new URL(siteUrl()),
+    title: { default: title, template: "%s | Kithulgala Rafting" },
+    description,
+    keywords: s?.seo_keywords || undefined,
+    openGraph: { title, description, type: "website", siteName: "Kithulgala Rafting", images: ["/rafting-banner.webp"] },
+    twitter: { card: "summary_large_image" },
   };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await connection(); // every page carries its own CSP nonce, so none is prerendered
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-sans bg-charcoal text-cream antialiased" suppressHydrationWarning>
-        <CustomerAuthProvider>{children}</CustomerAuthProvider>
+    <html lang="en" data-scroll-behavior="smooth" className={`${shoulders.variable} ${hanken.variable}`}>
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-foam focus:p-3"
+        >
+          Skip to content
+        </a>
+        <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
   );
