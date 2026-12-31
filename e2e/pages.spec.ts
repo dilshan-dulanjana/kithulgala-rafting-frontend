@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/packages/classic-rafting", "/login", "/register", "/forgot-password", "/reset-password"];
+const PAGES = ["/", "/packages/classic-rafting", "/login", "/register", "/forgot-password", "/reset-password", "/privacy"];
 
 for (const path of PAGES) {
   test(`${path} is accessible, fits the screen and logs no errors`, async ({ page }) => {
