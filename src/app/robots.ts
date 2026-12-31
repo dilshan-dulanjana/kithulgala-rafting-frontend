@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/config";
+
+export const dynamic = "force-dynamic";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.kithulgalarafting.com";
   return {
-    rules: { userAgent: "*", allow: "/" },
-    sitemap: `${base}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/account", "/book", "/login", "/register", "/api/"] },
+    sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }
