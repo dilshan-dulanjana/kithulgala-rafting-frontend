@@ -21,6 +21,7 @@ export function Footer({ data, settings }: { data: Sections["footer"]; settings:
           <Link href="/#activities">Activities</Link>
           <Link href="/book">Book a trip</Link>
           <Link href="/account">My bookings</Link>
+          <Link href="/privacy">Privacy notice</Link>
         </nav>
         {social.length > 0 && (
           <nav aria-label="Social media" className="flex flex-col items-start gap-3">

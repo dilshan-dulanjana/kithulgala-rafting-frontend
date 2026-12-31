@@ -88,6 +88,15 @@ export function AuthForm({ mode, names }: { mode: "login" | "register"; names: N
         <button type="submit" disabled={busy || status !== "out"} className="btn btn-main w-full">
           {busy ? "One moment…" : register ? "Create account" : "Sign in"}
         </button>
+        {register && (
+          <p className="text-moss">
+            Our{" "}
+            <Link href="/privacy" className="link">
+              privacy notice
+            </Link>{" "}
+            explains how we use your details.
+          </p>
+        )}
       </form>
       <div className="mt-8 space-y-3">
         <p>
