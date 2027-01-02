@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: ["feat/**", "fix/**"]
+    branches: [stage, "feat/**", "fix/**"]
   workflow_call: # deploy.yml runs these same checks before every release
 
 permissions:
@@ -35,12 +35,14 @@ jobs:
     if: vars.API_REPOSITORY != ''
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Work for stage is tested with the other apps' stage; a release is tested with their main.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { path: kithulgala-rafting-frontend, persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.API_REPOSITORY }}
+          ref: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'stage' }}
           token: ${{ secrets.STACK_READ_TOKEN || github.token }}
           path: White-water-Rafting-Kithulgala
           persist-credentials: false
