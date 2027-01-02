@@ -20,6 +20,7 @@ jobs:
   publish:
     name: Publish image
     needs: ci
+    if: github.ref == 'refs/heads/main' # a manual run from stage must never reach guests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: read, packages: write }
